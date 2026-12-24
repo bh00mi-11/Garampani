@@ -24,7 +24,7 @@
       </div>
     </section>
     <button id="resetDemo" class="secondary" type="button">Reset demo session</button>
-    <details class="connect" id="connectionDetails" hidden><summary>Backend connection <span id="connectionState">· Connecting</span></summary><form id="connection"><label>API base URL<input id="endpoint" value="/api" placeholder="https://…execute-api…amazonaws.com"></label><label>Coordinator token<input id="token" type="password" autocomplete="off" placeholder="Required on AWS"></label><button class="primary">Connect</button></form></details>
+    <details class="connect" id="connectionDetails" hidden><summary>Backend connection <span id="connectionState">· Connecting</span></summary><form id="connection"><label>API base URL<input id="endpoint" value="/api" placeholder="/api"></label><label>Coordinator token<input id="token" type="password" autocomplete="off" placeholder="Required on AWS"></label><button class="primary">Connect</button></form></details>
     <div class="demo-guide"><div><strong>Schedule scarce hot water fairly.</strong><span> Students share availability; the warden reviews the best feasible roster, fixes shortages, and protects existing bookings. Synthetic demo · switch roles freely.</span></div><button id="guideWarden" type="button" class="secondary">See warden dashboard</button></div>
     <p id="notice" role="status" aria-live="polite" class="notice">Loading synthetic demo…</p>
 
@@ -45,7 +45,7 @@
     <section id="workspace" hidden>
       <div class="planning-mode"><span>Planning mode</span><button id="individualMode" class="tab active" aria-pressed="true" type="button">Individual students</button><button id="roomMode" class="tab" aria-pressed="false" type="button">Whole rooms</button></div>
       <div id="individualWorkspace">
-      <section class="intro"><div><p class="eyebrow" id="wardenContext">WARDEN · BLOCK A</p><h1 id="wardenTitle">Boys’ Hostel roster</h1><p class="muted">Manage this hostel’s requests and service capacity. Other hostel schedules remain independent.</p></div><div class="actions"><button id="reload" class="secondary">Load sample inputs</button><button id="preview" class="primary">Optimise roster</button></div></section>
+      <section class="intro"><div><p class="eyebrow" id="wardenContext">WARDEN · BLOCK A</p><h1 id="wardenTitle">Boys’ Hostel roster</h1><p class="muted">Manage this hostel’s requests and service capacity. Other hostel schedules remain independent.</p></div><div class="actions"><label class="compact"><input id="fairnessToggle" type="checkbox" checked> Fairness memory</label><button id="reload" class="secondary">Load sample inputs</button><button id="preview" class="primary">Optimise roster</button></div></section>
       <section class="metrics" id="metrics" aria-label="Allocation outcomes"></section>
       <section class="review-strip" aria-label="Roster review" id="reviewStrip"><div id="impactSummary"></div><details id="verificationPanel"><summary id="verificationTitle">Verification pending</summary><div id="verificationChecks"></div></details></section>
       <section class="panel replay-panel" id="individualReplay"><div class="panel-head"><div><h2>Morning replay</h2><p class="muted">Compare the same requests and capacity, before and after optimisation.</p></div><button id="replayStudent" class="secondary" type="button">Show optimised</button></div><div id="studentReplayResults" class="replay-results" aria-live="polite"></div></section>

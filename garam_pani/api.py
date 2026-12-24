@@ -23,7 +23,7 @@ class Conflict(Exception):
 
 
 def _empty_record():
-    return {"version": 0, "plan": None, "result": None, "day": 1, "history": [], "released": {}, "clock": 0}
+    return {"version": 0, "plan": None, "result": None, "day": 1, "history": [], "fairness_history": [], "fairness_enabled": True, "released": {}, "clock": 0}
 
 
 class MemoryStore:
@@ -50,16 +50,24 @@ def _check_version(body, current):
 
 def _fair_plan(plan, current):
     plan = deepcopy(plan)
+    fairness_enabled = plan.get("fairness_enabled", current.get("fairness_enabled", True)) is not False
+    plan["fairness_enabled"] = fairness_enabled
     history = current.get("history", [])[-7:]
+    fairness_history = current.get("fairness_history", [])[-7:]
     plan["rotation"] = current.get("day", 1) - 1
     for r in plan["requests"]:
-        r["history"] = sum(r["id"] in day["missed"] for day in history)
+        if not fairness_enabled:
+            r["history"] = 0
+        elif fairness_history:
+            r["history"] = min(70, sum(day["scores"].get(r["id"], 0) for day in fairness_history))
+        elif history:
+            r["history"] = sum(r["id"] in day["missed"] for day in history)
     return plan
 
 
 def _metadata(current):
     return {k: deepcopy(current.get(k, default)) for k, default in
-            (("day", 1), ("history", []), ("released", {}), ("clock", 0))}
+            (("day", 1), ("history", []), ("fairness_history", []), ("fairness_enabled", True), ("released", {}), ("clock", 0))}
 
 
 def _recovery(body, current):
@@ -236,7 +244,22 @@ def dispatch(method, path, body, headers, store, *, token=None):
                 return 200, {"base_version": current["version"], "plan": plan, "result": result, "baseline": baseline,
                              "verification": verification, "recommendations": recommendations}
             # Recompute server-side; do not trust client-provided assignments.
-            record = {**_metadata(current), "version": current["version"] + 1, "plan": plan, "result": result,
+            rank = {s["id"]: i for i, s in enumerate(plan["slots"])}
+            scores = {}
+            for r in plan["requests"]:
+                sid = result["assignments"].get(r["id"])
+                if sid is None:
+                    scores[r["id"]] = 10
+                else:
+                    pref = r.get("preferred")
+                    scores[r["id"]] = abs(rank[sid] - rank[pref]) if pref in rank else 0
+            approve_date = body.get("date") or datetime.now(timezone.utc).date().isoformat()
+            meta = _metadata(current)
+            fh = [entry for entry in meta["fairness_history"] if entry.get("date") != approve_date]
+            fh.append({"date": approve_date, "scores": scores})
+            meta["fairness_history"] = fh[-7:]
+            meta["fairness_enabled"] = bool(plan.get("fairness_enabled", True))
+            record = {**meta, "version": current["version"] + 1, "plan": plan, "result": result,
                       "baseline": fcfs(plan, repair=bool(current["result"])),
                       "verification": verification, "recommendations": recommendations,
                       "approved_at": datetime.now(timezone.utc).isoformat()}

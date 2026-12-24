@@ -63,7 +63,7 @@ const nameOf=id=>id===hostel?.student.id?hostel.student.name:id;
 function notice(msg,error=false){$('notice').textContent=msg;$('notice').classList.toggle('error',error);}
 function resetState(){individualReplayOptimised=false;roomReplayOptimised=false;$('confetti').innerHTML='';roomMode=false;roomPlan=null;roomVersion=0;roomResult=null;roomDirty=true;roomSaved=false;roomCommitted={};if($('closeConfirmed'))$('closeConfirmed').checked=false;dayState={day:1,history:[],released:{},clock:0};recovery=null;hostel=null;plan=null;version=0;published=null;preview=null;dirty=true;advisor=null;suggestions=null;selectedId='';}
 function markDirty(){recovery=null;dirty=true;advisor=null;suggestions=null;render();notice('Inputs changed. Optimise to preview the updated roster.');}
-function payload(){return {plan,base_version:version};}
+function payload(){const toggle=$('fairnessToggle');return {plan:{...plan,fairness_enabled:toggle?toggle.checked:true},base_version:version};}
 async function api(path,method='GET',body=null){
   const response=await fetch(endpoint+'/hostels/'+hostelId+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:demoToken?{Authorization:'Demo '+demoToken}:{})},...(body?{body:JSON.stringify(body)}:{})});
   let data;

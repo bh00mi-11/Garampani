@@ -134,7 +134,7 @@ def validate(plan: dict) -> tuple[list[dict], list[dict]]:
         students.add(rid)
         if _integer(r.get("start"), "window start", 0, 1439) >= _integer(r.get("end"), "window end", 1, 1440):
             raise InputError(f"invalid availability for {rid}")
-        _integer(r.get("history", 0), "history", 0, 7)
+        _integer(r.get("history", 0), "history", 0, 70)
         if r.get("preferred") is not None and r["preferred"] not in seen:
             raise InputError(f"unknown preferred slot for {rid}")
         if type(r.get("locked", False)) is not bool:
@@ -153,7 +153,7 @@ def _eligible(r: dict, s: dict) -> bool:
 def _weights(n: int, s: int) -> tuple[int, ...]:
     # Bounds U, M, F, D, P. The extra tie ordering is deterministic traversal,
     # not another objective. One higher-priority unit dominates all lower terms.
-    bounds = [n, n, 7 * n, n * max(s - 1, 0), n * max(s - 1, 0)]
+    bounds = [n, n, 70 * n, n * max(s - 1, 0), n * max(s - 1, 0)]
     result = [0] * 5
     lower = 0
     for i in range(4, -1, -1):
@@ -185,11 +185,11 @@ def _prepare(plan: dict):
     return slots, reqs, mutable, locked, remaining, eligible
 
 
-def _terms(r: dict, sid: str | None, rank: dict[str, int]) -> tuple[int, ...]:
+def _terms(r: dict, sid: str | None, rank: dict[str, int], fairness_enabled: bool = True) -> tuple[int, ...]:
     prev = r.get("previous")
     moved = int(prev is not None and prev != sid)
     if sid is None:
-        return 1, moved, r.get("history", 0), 0, 0
+        return 1, moved, r.get("history", 0) if fairness_enabled else 0, 0, 0
     displacement = abs(rank[sid] - rank[prev]) if moved and prev in rank else 0
     pref = r.get("preferred")
     preference = abs(rank[sid] - rank[pref]) if pref in rank else 0
@@ -293,13 +293,14 @@ def solve(plan: dict, *, consented_new=None) -> dict:
     source, first_r, first_s, sink = 0, 1, 1 + n, 1 + n + s
     network = Flow(sink + 1)
     references = {}
+    fairness_enabled = plan.get("fairness_enabled", True) is not False
     for i, r in enumerate(mutable):
         node = first_r + i
         network.add(source, node, 1)
         for sid in eligible[r["id"]]:
-            cost = sum(a * b for a, b in zip(_terms(r, sid, rank), weights))
+            cost = sum(a * b for a, b in zip(_terms(r, sid, rank, fairness_enabled), weights))
             references[(r["id"], sid)] = network.add(node, first_s + rank[sid], 1, cost)
-        cost = sum(a * b for a, b in zip(_terms(r, None, rank), weights))
+        cost = sum(a * b for a, b in zip(_terms(r, None, rank, fairness_enabled), weights))
         references[(r["id"], None)] = network.add(node, sink, 1, cost)
     for i, slot in enumerate(slots):
         network.add(first_s + i, sink, remaining[slot["id"]])
