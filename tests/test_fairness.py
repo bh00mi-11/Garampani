@@ -88,3 +88,19 @@ def test_repair_approval_same_date_replaces_history_and_survives_restart(tmp_pat
     cur = client2.get("/api/hostels/boys/rosters/current").json()
     assert len(cur["fairness_history"]) == 1
     assert cur["fairness_history"][0]["date"] == "2026-12-24"
+
+
+def test_unapproved_generate_and_repair_do_not_affect_fairness(tmp_path):
+    db_url = f"sqlite:///{tmp_path / 'unapproved.db'}"
+    app_module.STORE = SqlStore(db_url)
+    client = TestClient(app_module.app)
+
+    plan = _two_student_plan(fairness_enabled=True)
+    gen = client.post("/api/hostels/boys/rosters/generate", json={"base_version": 0, "plan": plan})
+    assert gen.status_code == 200
+    rep = client.post("/api/hostels/boys/rosters/repair", json={"base_version": 0, "plan": plan})
+    assert rep.status_code == 200
+
+    cur = client.get("/api/hostels/boys/rosters/current").json()
+    assert cur["version"] == 0
+    assert cur["fairness_history"] == []

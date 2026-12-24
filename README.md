@@ -56,6 +56,17 @@ python -m pytest -v
 | 300 | Plain Min-Cost Flow | 1841 | 0.7100 | 7 | 0 | 731.39 |
 | 300 | Fairness-Aware Flow | 1841 | 0.6581 | 2 | 0 | 737.54 |
 
+#### Failure Recovery: Minimum-Change Repair vs. Full Re-solve (Slot `S01` Closed)
+
+| Students | Method | Assigned | Bookings Changed | Runtime (ms) |
+| --- | --- | --- | --- | --- |
+| 30 | Repair (Min-Change) | 20 | 2 | 1.78 |
+| 30 | Full Re-solve | 20 | 2 | 1.63 |
+| 100 | Repair (Min-Change) | 82 | 7 | 13.17 |
+| 100 | Full Re-solve | 82 | 7 | 12.28 |
+| 300 | Repair (Min-Change) | 239 | 24 | 110.05 |
+| 300 | Full Re-solve | 239 | 24 | 101.80 |
+
 ## Libraries & AI Tools
 
 - **Libraries**: FastAPI, Uvicorn, SQLAlchemy, psycopg2-binary, pytest, httpx, matplotlib.
