@@ -6,7 +6,7 @@
 
 | | Built for Winter Hacks | New for GenHacks |
 | --- | --- | --- |
-| **Backend & Hosting** | AWS Lambda, API Gateway, DynamoDB, Amplify, Secrets Manager | Single **FastAPI** app serving both `/api/*` and `web/`, deployable on **Deployxa** |
+| **Backend & Hosting** | AWS Lambda, API Gateway, DynamoDB, Amplify, Secrets Manager | Single **FastAPI** app serving both `/api/*` and `web/` locally |
 | **Persistence** | In-memory `MemoryStore` locally / DynamoDB on AWS | **`SqlStore`** via `DATABASE_URL` (SQLite locally, PostgreSQL in production) with atomic optimistic version locking |
 | **Fairness** | Missed-day fairness via `next-day` | Extends missed-day fairness to **7-day approved dissatisfaction** (unassigned = 10, otherwise preference distance), with a Warden on/off toggle and plain student reason |
 | **Benchmarking** | Single 40-student / 7-day script | Extended `benchmark.py` for **30, 100, and 300 synthetic students** (fixed seeds), exporting `benchmark_results.csv` and `benchmark_chart.png` |
@@ -20,25 +20,22 @@
   - **Generate**: `(1) most students assigned`, `(2) fairness-weighted preference cost`.
   - **Repair**: `(1) most students assigned`, `(2) fewest bookings changed`, `(3) fairness-weighted preference cost`.
 
-## Setup & Run Locally
+## Setup & Run Locally (Windows)
 
-```bash
+```powershell
+git clone -b genhacks https://github.com/bh00mi-11/Garampani.git
+cd Garampani
 pip install -r requirements.txt
 uvicorn garam_pani.app:app --reload
-# Visit http://127.0.0.1:8000
 ```
+
+Open `http://localhost:8000` in your browser. Data is stored in a local SQLite file (`garam_pani.db`).
 
 Run tests:
 
-```bash
+```powershell
 python -m pytest -v
 ```
-
-## Deploy on Deployxa
-
-1. Connect the repository (`genhacks` branch) in Deployxa (uses `Dockerfile` / `Procfile`).
-2. Provision a PostgreSQL database and set `DATABASE_URL` in environment variables.
-3. Deployxa injects `PORT`; the container starts `uvicorn garam_pani.app:app --host 0.0.0.0 --port ${PORT:-8000}`.
 
 ## Synthetic Benchmark (`python benchmark.py`)
 
