@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from heapq import heappop, heappush
 from typing import Any
 
-MAX_REQUESTS = 250
+MAX_REQUESTS = 500
 MAX_SLOTS = 48
 MAX_CAPACITY = 250
 
