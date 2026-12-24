@@ -119,3 +119,47 @@ def test_fairness_improved_flag(tmp_path):
     assert data["result"]["assignments"]["bob"] == "s1"
     assert "bob" in data["fairness_improved"]
     assert "alice" not in data["fairness_improved"]
+
+
+def test_worse_slot_dissatisfaction_gives_priority_next_day(tmp_path):
+    db_url = f"sqlite:///{tmp_path / 'worse_slot.db'}"
+    app_module.STORE = SqlStore(db_url)
+    client = TestClient(app_module.app)
+
+    # Day 1: alice gets her preferred s1 (score 0); bob gets s2 instead of preferred s1 (score 1)
+    plan1 = {
+        "fairness_enabled": True,
+        "slots": [
+            {"id": "s1", "start": 360, "end": 375, "capacity": 1},
+            {"id": "s2", "start": 375, "end": 390, "capacity": 1},
+        ],
+        "requests": [
+            {"id": "alice", "start": 360, "end": 390, "preferred": "s1"},
+            {"id": "bob", "start": 360, "end": 390, "preferred": "s1"},
+        ],
+    }
+    gen1 = client.post("/api/hostels/boys/rosters/generate", json={"base_version": 0, "plan": plan1})
+    assert gen1.status_code == 200
+    app1 = client.post("/api/hostels/boys/rosters/approve", json={"base_version": 0, "plan": plan1, "date": "2026-12-01"})
+    assert app1.status_code == 200
+    scores = app1.json()["fairness_history"][0]["scores"]
+    assert scores["alice"] == 0
+    assert scores["bob"] == 1
+
+    # Advance to Day 2
+    nxt = client.post("/api/hostels/boys/rosters/next-day", json={"base_version": 1, "confirmed": True})
+    assert nxt.status_code == 200
+
+    # Day 2: only 1 slot (s1) available; bob has history=1 > alice's 0, so bob gets s1
+    plan2 = {
+        "fairness_enabled": True,
+        "slots": [{"id": "s1", "start": 360, "end": 375, "capacity": 1}],
+        "requests": [
+            {"id": "alice", "start": 360, "end": 375, "preferred": "s1"},
+            {"id": "bob", "start": 360, "end": 375, "preferred": "s1"},
+        ],
+    }
+    gen2 = client.post("/api/hostels/boys/rosters/generate", json={"base_version": nxt.json()["version"], "plan": plan2})
+    assert gen2.status_code == 200
+    assert gen2.json()["result"]["assignments"]["bob"] == "s1"
+    assert gen2.json()["result"]["assignments"]["alice"] is None

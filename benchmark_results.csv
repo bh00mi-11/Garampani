@@ -1,16 +1,16 @@
 students,method,assigned_count,first_choice_rate,worst_off_missed_days,bookings_changed,runtime_ms
-30,FCFS,140,0.5333,7,0,2.79
-30,Plain Min-Cost Flow,154,0.4333,7,0,12.51
-30,Fairness-Aware Flow,154,0.3905,4,0,12.66
-30,Repair (Min-Change),20,0.3667,10,2,1.78
-30,Full Re-solve,20,0.3667,10,2,1.63
-100,FCFS,560,0.74,7,0,7.67
-100,Plain Min-Cost Flow,623,0.66,7,0,89.87
-100,Fairness-Aware Flow,623,0.6114,2,0,92.08
-100,Repair (Min-Change),82,0.59,18,7,13.17
-100,Full Re-solve,82,0.59,18,7,12.28
-300,FCFS,1729,0.7267,7,0,21.54
-300,Plain Min-Cost Flow,1841,0.71,7,0,731.39
-300,Fairness-Aware Flow,1841,0.6581,2,0,737.54
-300,Repair (Min-Change),239,0.63,61,24,110.05
-300,Full Re-solve,239,0.63,61,24,101.8
+30,FCFS,140,0.5333,7,0,3.48
+30,Plain Min-Cost Flow,154,0.4333,7,0,17.58
+30,Fairness-Aware Flow,154,0.381,4,0,15.71
+30,Repair (Min-Change),20,0.3667,10,2,2.09
+30,Full Re-solve,20,0.3667,10,2,2.99
+100,FCFS,560,0.74,7,0,9.39
+100,Plain Min-Cost Flow,623,0.66,7,0,235.15
+100,Fairness-Aware Flow,623,0.6129,2,0,175.58
+100,Repair (Min-Change),82,0.59,18,7,16.91
+100,Full Re-solve,82,0.59,18,7,16.11
+300,FCFS,1729,0.7267,7,0,48.35
+300,Plain Min-Cost Flow,1841,0.71,7,0,1058.9
+300,Fairness-Aware Flow,1841,0.6467,2,0,1097.52
+300,Repair (Min-Change),239,0.63,61,24,142.2
+300,Full Re-solve,239,0.63,61,24,131.1

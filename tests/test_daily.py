@@ -42,7 +42,7 @@ class DailyTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(next_rec["result"]["served"], 9)
         self.assertTrue(all(next_rec["result"]["assignments"][rid] is not None for rid in missed))
-        self.assertEqual({r["id"] for r in next_rec["plan"]["requests"] if r["history"]==1}, missed)
+        self.assertEqual({r["id"] for r in next_rec["plan"]["requests"] if r["history"]==10}, missed)
 
     def test_cancellation_recovery_and_consent(self):
         rec = self.publish()

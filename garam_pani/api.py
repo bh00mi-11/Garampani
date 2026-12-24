@@ -58,8 +58,6 @@ def _fair_plan(plan, current):
     for r in plan["requests"]:
         if not fairness_enabled:
             r["history"] = 0
-        elif history:
-            r["history"] = sum(r["id"] in day["missed"] for day in history)
         elif fairness_history:
             r["history"] = min(70, sum(day["scores"].get(r["id"], 0) for day in fairness_history))
     return plan
@@ -267,7 +265,7 @@ def dispatch(method, path, body, headers, store, *, token=None):
                 else:
                     pref = r.get("preferred")
                     scores[r["id"]] = abs(rank[sid] - rank[pref]) if pref in rank else 0
-            approve_date = body.get("date") or datetime.now(timezone.utc).date().isoformat()
+            approve_date = body.get("date") or f"day-{current.get('day', 1)}"
             meta = _metadata(current)
             fh = [entry for entry in meta["fairness_history"] if entry.get("date") != approve_date]
             fh.append({"date": approve_date, "scores": scores})

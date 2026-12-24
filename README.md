@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | **Backend & Hosting** | AWS Lambda, API Gateway, DynamoDB, Amplify, Secrets Manager | Single **FastAPI** app serving both `/api/*` and `web/`, deployable on **Deployxa** |
 | **Persistence** | In-memory `MemoryStore` locally / DynamoDB on AWS | **`SqlStore`** via `DATABASE_URL` (SQLite locally, PostgreSQL in production) with atomic optimistic version locking |
-| **Fairness** | 7-day missed-day counter via `next-day` | **Fairness memory** tracking per-student dissatisfaction from approved rosters (once per date, replaced on repair), with a Warden on/off toggle and plain student reason |
+| **Fairness** | Missed-day fairness via `next-day` | Extends missed-day fairness to **7-day approved dissatisfaction** (unassigned = 10, otherwise preference distance), with a Warden on/off toggle and plain student reason |
 | **Benchmarking** | Single 40-student / 7-day script | Extended `benchmark.py` for **30, 100, and 300 synthetic students** (fixed seeds), exporting `benchmark_results.csv` and `benchmark_chart.png` |
 
 ## Architecture
@@ -42,19 +42,19 @@ python -m pytest -v
 
 ## Synthetic Benchmark (`python benchmark.py`)
 
-*All benchmark numbers below are from synthetic cohorts (`SEED = 2026`, 7-day simulation); no real hostel data is used.*
+*All benchmark numbers below are from synthetic cohorts (`SEED = 2026`, 7-day simulation); no real hostel data is used. Note the trade-off: Fairness-Aware Flow keeps the exact same total assigned count as Plain Min-Cost Flow and cuts worst-off missed days from 7 down to 2–4, at the cost of a ~4–6 percentage point drop in overall first-choice rate.*
 
 | Students | Method | Assigned (7d) | First-Choice Rate | Worst-Off Missed Days | Bookings Changed | Runtime (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30 | FCFS | 140 | 0.5333 | 7 | 0 | 2.79 |
-| 30 | Plain Min-Cost Flow | 154 | 0.4333 | 7 | 0 | 12.51 |
-| 30 | Fairness-Aware Flow | 154 | 0.3905 | 4 | 0 | 12.66 |
-| 100 | FCFS | 560 | 0.7400 | 7 | 0 | 7.67 |
-| 100 | Plain Min-Cost Flow | 623 | 0.6600 | 7 | 0 | 89.87 |
-| 100 | Fairness-Aware Flow | 623 | 0.6114 | 2 | 0 | 92.08 |
-| 300 | FCFS | 1729 | 0.7267 | 7 | 0 | 21.54 |
-| 300 | Plain Min-Cost Flow | 1841 | 0.7100 | 7 | 0 | 731.39 |
-| 300 | Fairness-Aware Flow | 1841 | 0.6581 | 2 | 0 | 737.54 |
+| 30 | FCFS | 140 | 0.5333 | 7 | 0 | 3.48 |
+| 30 | Plain Min-Cost Flow | 154 | 0.4333 | 7 | 0 | 17.58 |
+| 30 | Fairness-Aware Flow | 154 | 0.3810 | 4 | 0 | 15.71 |
+| 100 | FCFS | 560 | 0.7400 | 7 | 0 | 9.39 |
+| 100 | Plain Min-Cost Flow | 623 | 0.6600 | 7 | 0 | 235.15 |
+| 100 | Fairness-Aware Flow | 623 | 0.6129 | 2 | 0 | 175.58 |
+| 300 | FCFS | 1729 | 0.7267 | 7 | 0 | 48.35 |
+| 300 | Plain Min-Cost Flow | 1841 | 0.7100 | 7 | 0 | 1058.90 |
+| 300 | Fairness-Aware Flow | 1841 | 0.6467 | 2 | 0 | 1097.52 |
 
 #### Failure Recovery: Minimum-Change Repair vs. Full Re-solve (Slot `S01` Closed)
 
@@ -62,12 +62,12 @@ python -m pytest -v
 
 | Students | Method | Assigned | Bookings Changed | Runtime (ms) |
 | --- | --- | --- | --- | --- |
-| 30 | Repair (Min-Change) | 20 | 2 | 1.78 |
-| 30 | Full Re-solve | 20 | 2 | 1.63 |
-| 100 | Repair (Min-Change) | 82 | 7 | 13.17 |
-| 100 | Full Re-solve | 82 | 7 | 12.28 |
-| 300 | Repair (Min-Change) | 239 | 24 | 110.05 |
-| 300 | Full Re-solve | 239 | 24 | 101.80 |
+| 30 | Repair (Min-Change) | 20 | 2 | 2.09 |
+| 30 | Full Re-solve | 20 | 2 | 2.99 |
+| 100 | Repair (Min-Change) | 82 | 7 | 16.91 |
+| 100 | Full Re-solve | 82 | 7 | 16.11 |
+| 300 | Repair (Min-Change) | 239 | 24 | 142.20 |
+| 300 | Full Re-solve | 239 | 24 | 131.10 |
 
 ## Libraries & AI Tools
 

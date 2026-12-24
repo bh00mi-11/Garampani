@@ -83,8 +83,10 @@ def run_scale_benchmark():
     rows = []
     for n in (30, 100, 300):
         base = _synthetic_cohort(n, SEED)
+        rank = {s["id"]: i for i, s in enumerate(base["slots"])}
         for method in ("FCFS", "Plain Min-Cost Flow", "Fairness-Aware Flow"):
             missed = {r["id"]: 0 for r in base["requests"]}
+            dissatisfaction = {r["id"]: 0 for r in base["requests"]}
             t0 = time.perf_counter()
             total_assigned = 0
             first_choices = 0
@@ -92,15 +94,20 @@ def run_scale_benchmark():
                 p = deepcopy(base)
                 p["fairness_enabled"] = (method == "Fairness-Aware Flow")
                 for r in p["requests"]:
-                    r["history"] = missed[r["id"]] if method == "Fairness-Aware Flow" else 0
+                    r["history"] = min(70, dissatisfaction[r["id"]]) if method == "Fairness-Aware Flow" else 0
                 res = fcfs(p) if method == "FCFS" else solve(p)
                 total_assigned += res["served"]
                 for r in p["requests"]:
                     sid = res["assignments"][r["id"]]
                     if sid is None:
                         missed[r["id"]] += 1
-                    elif sid == r.get("preferred"):
-                        first_choices += 1
+                        dissatisfaction[r["id"]] += 10
+                    else:
+                        pref = r.get("preferred")
+                        if sid == pref:
+                            first_choices += 1
+                        if pref in rank:
+                            dissatisfaction[r["id"]] += abs(rank[sid] - rank[pref])
             dt_ms = round((time.perf_counter() - t0) * 1000, 2)
             rows.append({
                 "students": n,
