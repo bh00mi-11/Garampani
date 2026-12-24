@@ -96,6 +96,7 @@ function renderControls() {
   $('preview').disabled = busy || !view || frozen;
   $('reload').disabled = busy || frozen || dayState.day > 1;
   $('approve').disabled = busy || dirty || !preview || !!preview?.published || preview?.verification?.passed !== true;
+  if ($('copyRoster')) $('copyRoster').disabled = busy || !preview?.published;
   $('exam').disabled = busy || frozen || !published || dirty || !preview?.published || !plan?.slots.length;
   $('planState').textContent = dirty ? 'Inputs changed' : preview?.published ? 'Published · v' + version : 'Draft preview';
   $('studentPlanState').textContent = $('planState').textContent;
@@ -327,6 +328,19 @@ $('connection').addEventListener('submit', e => {
 });
 $('reload').addEventListener('click', () => run(() => loadDemo(true)));
 $('preview').addEventListener('click', () => run(optimise));
+if ($('copyRoster')) $('copyRoster').addEventListener('click', async () => {
+  if (!preview?.published || !preview?.result) return;
+  const r = preview.result;
+  const lines = [hostel.name + ' (v' + version + ')'];
+  for (const s of plan.slots) {
+    const names = Object.entries(r.assignments).filter(([, v]) => v === s.id).map(([k]) => nameOf(k));
+    lines.push(slotLabel(s.id) + ': ' + (names.length ? names.join(', ') : 'None'));
+  }
+  const wait = Object.entries(r.assignments).filter(([, v]) => v === null).map(([k]) => nameOf(k));
+  lines.push('Waitlist: ' + (wait.length ? wait.join(', ') : 'None'));
+  try { await navigator.clipboard.writeText(lines.join('\n')); notice('Approved roster copied to clipboard.'); }
+  catch { notice('Copy failed; clipboard permission denied.', true); }
+});
 $('approve').addEventListener('click', () => run(async () => {
   if (dirty || !preview || preview.published) return;
   const data = await api('/rosters/approve', 'POST', payload());
