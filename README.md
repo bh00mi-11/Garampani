@@ -58,6 +58,8 @@ python -m pytest -v
 
 #### Failure Recovery: Minimum-Change Repair vs. Full Re-solve (Slot `S01` Closed)
 
+*In this synthetic test, Full Re-solve and Repair (Min-Change) tied on both assigned count and bookings changed.*
+
 | Students | Method | Assigned | Bookings Changed | Runtime (ms) |
 | --- | --- | --- | --- | --- |
 | 30 | Repair (Min-Change) | 20 | 2 | 1.78 |
