@@ -159,7 +159,27 @@ function render() {
   $('studentPicker').value = selectedId;
   renderStudent();
   $('requestRows').innerHTML = plan.requests.map((x, i) => '<tr><td><strong>' + esc(nameOf(x.id)) + '</strong>' + (nameOf(x.id) !== x.id ? ' <span class="muted">(' + esc(x.id) + ')</span>' : '') + '</td><td><input aria-label="' + esc(x.id) + ' start" type="time" data-row="' + i + '" data-field="start" value="' + time(x.start) + '"></td><td><input aria-label="' + esc(x.id) + ' end" type="time" data-row="' + i + '" data-field="end" value="' + time(x.end) + '"></td><td><strong>' + esc(x.history || 0) + '</strong></td><td><button data-remove="' + i + '" class="delete" aria-label="Remove ' + esc(x.id) + '">Remove</button></td></tr>').join('');
-  renderDaily(); renderControls();
+  renderDaily(); renderFairnessGrid(); renderControls();
+}
+
+function renderFairnessGrid() {
+  const el = $('fairnessGrid');
+  if (!el) return;
+  const fh = (dayState.fairness_history || []).slice(-7);
+  if (!fh.length) { el.innerHTML = '<p class="muted compact">No approved days recorded yet.</p>'; return; }
+  const ids = plan.requests.map(r => r.id);
+  const head = '<tr><th>Student</th>' + fh.map(d => '<th>' + esc(d.date) + '</th>').join('') + '</tr>';
+  const rows = ids.map(id => {
+    const cells = fh.map(d => {
+      const s = d.scores?.[id];
+      if (s === undefined) return '<td class="muted">—</td>';
+      if (s === 0) return '<td style="background:#d4edda;color:#155724">Preferred</td>';
+      if (s >= 10) return '<td style="background:#f8d7da;color:#721c24">Unassigned</td>';
+      return '<td style="background:#fff3cd;color:#856404">Other slot</td>';
+    }).join('');
+    return '<tr><td><strong>' + esc(nameOf(id)) + '</strong></td>' + cells + '</tr>';
+  }).join('');
+  el.innerHTML = '<div class="table-scroll"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
 }
 
 
