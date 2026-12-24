@@ -58,10 +58,10 @@ def _fair_plan(plan, current):
     for r in plan["requests"]:
         if not fairness_enabled:
             r["history"] = 0
-        elif fairness_history:
-            r["history"] = min(70, sum(day["scores"].get(r["id"], 0) for day in fairness_history))
         elif history:
             r["history"] = sum(r["id"] in day["missed"] for day in history)
+        elif fairness_history:
+            r["history"] = min(70, sum(day["scores"].get(r["id"], 0) for day in fairness_history))
     return plan
 
 

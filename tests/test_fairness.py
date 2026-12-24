@@ -51,6 +51,11 @@ def test_two_students_one_place_over_14_days(tmp_path):
         for sid, slot in assignments.items():
             if slot is not None:
                 counts[sid] += 1
+        nxt = client.post(
+            "/api/hostels/boys/rosters/next-day",
+            json={"base_version": res.json()["version"], "confirmed": True},
+        )
+        assert nxt.status_code == 200
 
     assert counts["alice"] == 7
     assert counts["bob"] == 7
