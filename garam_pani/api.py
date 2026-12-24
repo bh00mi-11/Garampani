@@ -43,37 +43,6 @@ class MemoryStore:
             self._records[hostel_id] = deepcopy(record)
 
 
-class DynamoStore:
-    """One independent record per hostel, protected by conditional version writes."""
-    def __init__(self, table_name):
-        import boto3
-        self.table = boto3.resource("dynamodb").Table(table_name)
-
-    def read(self, hostel_id):
-        item = self.table.get_item(Key={"pk": "hostel#" + hostel_id}, ConsistentRead=True).get("Item")
-        if not item:
-            return _empty_record()
-        return json.loads(item["payload"])
-
-    def write(self, hostel_id, expected, record):
-        from botocore.exceptions import ClientError
-        kwargs = {"Item": {"pk": "hostel#" + hostel_id, "version": record["version"], "payload": json.dumps(record)}}
-        if hostel_id.startswith("demo#"):
-            kwargs["Item"]["expires_at"] = int(hostel_id.split("#")[1])
-        if expected == 0:
-            kwargs["ConditionExpression"] = "attribute_not_exists(pk)"
-        else:
-            kwargs.update(ConditionExpression="#v = :expected",
-                          ExpressionAttributeNames={"#v": "version"},
-                          ExpressionAttributeValues={":expected": expected})
-        try:
-            self.table.put_item(**kwargs)
-        except ClientError as exc:
-            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
-                raise Conflict("Roster changed; reload and preview again.") from exc
-            raise
-
-
 def _check_version(body, current):
     if not isinstance(body, dict) or type(body.get("base_version")) is not int or body["base_version"] != current["version"]:
         raise Conflict("Roster changed; reload and preview again.")
@@ -337,30 +306,4 @@ def route_request(method, path, body, headers, store, key):
                 return 400, {"error": "Public demo supports up to 40 slots and residents."}
         return dispatch(method, path, body, headers, DemoStore(store, namespace))
     return dispatch(method, path, body, headers, store, token=key)
-
-
-_STORE = None
-
-def handler(event, context):
-    global _STORE
-    if _STORE is None:
-        name = os.environ.get("TABLE_NAME")
-        if not name or not os.environ.get("WARDEN_TOKEN"):
-            return {"statusCode": 503, "body": json.dumps({"error": "Backend is not configured"})}
-        _STORE = DynamoStore(name)
-    try:
-        raw = event.get("body") or "{}"
-        if event.get("isBase64Encoded"):
-            raw = base64.b64decode(raw).decode("utf-8")
-        if len(raw) > 100_000:
-            return {"statusCode": 413, "body": json.dumps({"error": "Request too large"})}
-        body = json.loads(raw)
-    except (ValueError, UnicodeError):
-        return {"statusCode": 400, "body": json.dumps({"error": "Invalid JSON"})}
-    method = event["requestContext"]["http"]["method"]
-    path = event.get("rawPath", "/")
-    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
-    status, payload = route_request(method, path, body, headers, _STORE, os.environ["WARDEN_TOKEN"])
-    return {"statusCode": status, "headers": {"content-type": "application/json", "cache-control": "no-store"},
-            "body": json.dumps(payload, ensure_ascii=False)}
 
