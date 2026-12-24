@@ -284,8 +284,8 @@ function renderStudent(){
   if(!id||!r){$('studentStatus').innerHTML='<p class="placeholder">'+(id?'Your availability has changed. Optimise a new roster.':'No resident requests in this hostel.')+'</p>';return;}
   const sid=r.assignments[id], b=r.bottlenecks.find(b=>b.waitlisted.includes(id));
   const s=preview.published?'Published':'Proposed';
-  const baseSid=preview.baseline?.assignments?.[id];
-  const fairNote=(sid&&req&&req.history>0&&plan.fairness_enabled!==false)?(baseSid!==sid?' Priority given based on past dissatisfaction.':' Your past history was considered.'):'';
+  const improved=(preview.fairness_improved||[]).includes(id);
+  const fairNote=(sid&&req&&req.history>0&&plan.fairness_enabled!==false)?(improved?' Priority given based on past dissatisfaction.':' Your past history was considered.'):'';
   $('studentStatus').innerHTML=sid?
     '<div class="booking '+(preview.published?'confirmed':'proposed')+'"><div class="booking-state"><span class="state-dot"></span>'+s+' allocation</div><div class="booking-time">'+esc(slotLabel(sid))+'</div><p>15 minutes · '+esc(hostel.name)+'</p><div class="booking-note">'+(preview.published?'Your slot is in the published roster.':'This slot fits your availability. Awaiting warden approval.')+fairNote+'</div></div>':
     '<div class="booking waiting"><div class="booking-state"><span class="state-dot"></span>'+s+' waitlist</div><div class="booking-time wait-title">No slot yet</div><p>'+esc(b?b.demand+' requests compete for '+b.capacity+' compatible positions.':'No compatible service position is available.')+'</p><div class="booking-note">'+(b?.slots.length?'Limited service at '+b.slots.map(v=>esc(slotLabel(v))).join(', ')+'.':'Try widening your availability.')+'</div></div><button id="findAlt" class="primary full">Find another time</button>';

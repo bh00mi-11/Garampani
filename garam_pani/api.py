@@ -237,11 +237,25 @@ def dispatch(method, path, body, headers, store, *, token=None):
             if path == "/rosters/alternatives":
                 return 200, {"options": alternatives(plan, body.get("student_id"), max_steps=body.get("max_steps", 4))}
             result = solve(plan)
+            fairness_improved = []
+            if plan.get("fairness_enabled", True) is not False and any(r.get("history", 0) > 0 for r in plan["requests"]):
+                unfair = solve({**plan, "fairness_enabled": False})
+                rank = {s["id"]: i for i, s in enumerate(plan["slots"])}
+                for r in plan["requests"]:
+                    rid = r["id"]
+                    sid_f, sid_u = result["assignments"].get(rid), unfair["assignments"].get(rid)
+                    if sid_f is not None and sid_u is None:
+                        fairness_improved.append(rid)
+                    elif sid_f is not None and sid_u is not None and r.get("preferred") in rank:
+                        pr = rank[r["preferred"]]
+                        if abs(rank[sid_f] - pr) < abs(rank[sid_u] - pr):
+                            fairness_improved.append(rid)
             verification = verify(plan, result)
             recommendations = recommend(plan, result, HOSTELS[hostel_id]["student"]["id"])
             if path in {"/rosters/generate", "/rosters/repair"}:
                 baseline = fcfs(plan, repair=bool(current["result"]))
                 return 200, {"base_version": current["version"], "plan": plan, "result": result, "baseline": baseline,
+                             "fairness_improved": fairness_improved,
                              "verification": verification, "recommendations": recommendations}
             # Recompute server-side; do not trust client-provided assignments.
             rank = {s["id"]: i for i, s in enumerate(plan["slots"])}
@@ -261,6 +275,7 @@ def dispatch(method, path, body, headers, store, *, token=None):
             meta["fairness_enabled"] = bool(plan.get("fairness_enabled", True))
             record = {**meta, "version": current["version"] + 1, "plan": plan, "result": result,
                       "baseline": fcfs(plan, repair=bool(current["result"])),
+                      "fairness_improved": fairness_improved,
                       "verification": verification, "recommendations": recommendations,
                       "approved_at": datetime.now(timezone.utc).isoformat()}
             store.write(hostel_id, current["version"], record)

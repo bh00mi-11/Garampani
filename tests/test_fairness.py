@@ -104,3 +104,18 @@ def test_unapproved_generate_and_repair_do_not_affect_fairness(tmp_path):
     cur = client.get("/api/hostels/boys/rosters/current").json()
     assert cur["version"] == 0
     assert cur["fairness_history"] == []
+
+
+def test_fairness_improved_flag(tmp_path):
+    db_url = f"sqlite:///{tmp_path / 'improved.db'}"
+    app_module.STORE = SqlStore(db_url)
+    client = TestClient(app_module.app)
+
+    plan = _two_student_plan(fairness_enabled=True)
+    plan["requests"][1]["history"] = 10  # bob has past dissatisfaction
+    gen = client.post("/api/hostels/boys/rosters/generate", json={"base_version": 0, "plan": plan})
+    assert gen.status_code == 200
+    data = gen.json()
+    assert data["result"]["assignments"]["bob"] == "s1"
+    assert "bob" in data["fairness_improved"]
+    assert "alice" not in data["fairness_improved"]
