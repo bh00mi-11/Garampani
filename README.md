@@ -34,17 +34,6 @@ flowchart TD
 
 ---
 
-## Built for Winter Hacks vs. New for GenHacks
-
-| | Built for Winter Hacks | New for GenHacks |
-| --- | --- | --- |
-| **Backend & Hosting** | AWS Lambda, API Gateway, DynamoDB, Amplify, Secrets Manager | Single **FastAPI** app serving both `/api/*` and `web/` locally |
-| **Persistence** | In-memory `MemoryStore` locally / DynamoDB on AWS | **`SqlStore`** via `DATABASE_URL` (local SQLite `garam_pani.db`) with atomic optimistic version locking |
-| **Fairness** | Missed-day fairness via `next-day` | Extends missed-day fairness to **7-day approved dissatisfaction** (unassigned = 10, otherwise preference distance), with a Warden on/off toggle, 7-day grid, and plain student reason |
-| **Benchmarking** | Single 40-student / 7-day script | Extended `benchmark.py` for **30, 100, and 300 synthetic students** (fixed seeds), exporting `benchmark_results.csv` and `benchmark_chart.png` |
-
----
-
 ## Setup & Run Locally (Windows)
 
 ```powershell
