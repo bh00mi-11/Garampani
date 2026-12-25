@@ -1,6 +1,6 @@
 # Garam Pani
 
-**Fair, explainable hot-water scheduling for student hostels.**
+**Fair, explainable hot-water scheduling for student hostels.** Built for **GenHacks** by **Bhoomi Gulabani** and **Aadi Harale**.
 
 ---
 
