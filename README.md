@@ -94,9 +94,16 @@ python -m pytest -v
 
 ---
 
-## Student Usability Feedback
+## Student Validation (`n = 5` Preliminary Student Feedback)
 
-An anonymous 2-minute prototype walkthrough questionnaire ([docs/STUDENT_FEEDBACK_QUESTIONNAIRE.md](docs/STUDENT_FEEDBACK_QUESTIONNAIRE.md)) and blank response template ([docs/student_feedback_template.csv](docs/student_feedback_template.csv)) are prepared. **No real student responses have been collected yet.**
+*Separate from the synthetic algorithm benchmarks above, we collected **5 preliminary student feedback responses** via Google Forms (3 Boys' Hostel residents, 2 Girls' Hostel residents). Full aggregate report: [docs/STUDENT_FEEDBACK_REPORT.md](docs/STUDENT_FEEDBACK_REPORT.md) (individual responses are kept private).*
+
+- **Problem**: **4/5** face daily or frequent hot-water difficulties; **4/5** wait 5–30 minutes; **5/5** report it has affected their college schedule.
+- **Acceptance**: **5/5** rated the prototype `5/5` for ease of understanding; **4/5** prefer GaramPaani over FCFS (`1/5` no preference); **4/5** would use it (`1/5` maybe).
+- **Conditions**: **2/5** support historical fairness unconditionally (`3/5` *Depends*); **3/5** accept ±15 min alternatives unconditionally (`2/5` *Depends*), reinforcing the need for availability constraints, consent, and warden oversight.
+- **Disclosures**: Small convenience sample (`n = 5`), self-reported experiences, prototype walkthrough feedback rather than operational usage, no real hostel deployment, and **0/5** open-ended suggestions submitted.
+
+![Preliminary Anonymous Student Feedback](student_feedback_chart.png)
 
 ---
 
