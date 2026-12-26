@@ -53,38 +53,50 @@ python -m pytest -v
 
 ---
 
-## Visuals & Synthetic Benchmark (`python benchmark.py`)
+## Visuals & Synthetic Benchmark (`python benchmark.py && python generate_charts.py`)
 
-*All benchmark numbers and charts below are from synthetic cohorts (`SEED = 2026`, 7-day simulation); no real hostel data is used. Note the trade-off: Fairness-Aware Flow keeps the exact same total assigned count as Plain Min-Cost Flow and cuts worst-off missed days from 7 down to 2–4, at the cost of a ~4–6 percentage point drop in overall first-choice rate.*
+*All benchmark numbers and charts below are from synthetic cohorts (`SEEDS = [2026, 2027, 2028, 2029, 2030]`, 7-day simulation); no real hostel data is used. The original `seed-2026` demonstration is preserved in `benchmark.py` as a historical reference alongside the expanded 5-seed evaluation.*
+
+- **74.3% reduction** in average worst-off missed days for 100 and 300 students (`7.0` → `1.8`).
+- **Identical allocations** in all 15 paired fairness experiments (`Plain Min-Cost Flow` vs `Fairness-Aware Flow`).
+- **46 booking disruptions prevented** across 21 paired failure scenarios (**8 wins, 13 ties, 0 losses**; **0 violations** across 42 runs).
+- **32 automated tests and 6 subtests passed**.
 
 ![Synthetic 7-Day Fairness Comparison](fairness_comparison_chart.png)
 
-![Synthetic Benchmark: Worst-Off Student vs Cohort Size](benchmark_chart.png)
+![Synthetic Allocation Efficiency](benchmark_chart.png)
 
-| Students | Method | Assigned (7d) | First-Choice Rate | Worst-Off Missed Days | Bookings Changed | Runtime (ms) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 30 | FCFS | 140 | 0.5333 | 7 | 0 | 3.48 |
-| 30 | Plain Min-Cost Flow | 154 | 0.4333 | 7 | 0 | 17.58 |
-| 30 | Fairness-Aware Flow | 154 | 0.3810 | 4 | 0 | 15.71 |
-| 100 | FCFS | 560 | 0.7400 | 7 | 0 | 9.39 |
-| 100 | Plain Min-Cost Flow | 623 | 0.6600 | 7 | 0 | 235.15 |
-| 100 | Fairness-Aware Flow | 623 | 0.6129 | 2 | 0 | 175.58 |
-| 300 | FCFS | 1729 | 0.7267 | 7 | 0 | 48.35 |
-| 300 | Plain Min-Cost Flow | 1841 | 0.7100 | 7 | 0 | 1058.90 |
-| 300 | Fairness-Aware Flow | 1841 | 0.6467 | 2 | 0 | 1097.52 |
+![Synthetic Failure Recovery](failure_recovery_chart.png)
 
-#### Failure Recovery: Minimum-Change Repair vs. Full Re-solve (Slot `S01` Closed)
+![Synthetic Fairness vs. First-Choice Trade-Off](fairness_tradeoff_chart.png)
 
-*In this synthetic test, Full Re-solve and Repair (Min-Change) tied on both assigned count and bookings changed.*
+![Synthetic 7-Day Missed-Days Distribution](missed_days_distribution.png)
 
-| Students | Method | Assigned | Bookings Changed | Runtime (ms) |
-| --- | --- | --- | --- | --- |
-| 30 | Repair (Min-Change) | 20 | 2 | 2.09 |
-| 30 | Full Re-solve | 20 | 2 | 2.99 |
-| 100 | Repair (Min-Change) | 82 | 7 | 16.91 |
-| 100 | Full Re-solve | 82 | 7 | 16.11 |
-| 300 | Repair (Min-Change) | 239 | 24 | 142.20 |
-| 300 | Full Re-solve | 239 | 24 | 131.10 |
+### Multi-Seed 7-Day Fairness (Mean ± Std across 5 Seeds)
+
+*Denominators: `Alloc Rate` and `First-Choice Rate` are divided by `7 × Students`. Outputs saved to `benchmark_fairness.csv` and `benchmark_results.json`.*
+
+| Students | Method | Assigned Mean ± Std | Alloc Rate | First-Choice Rate | Worst Missed (Mean) | Mean Missed | Runtime (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | FCFS | 140.00 ± 8.85 | 0.6667 | 0.5133 | 7.00 | 2.333 | 4.07 |
+| 30 | Plain Min-Cost Flow | 154.00 ± 7.67 | 0.7333 | 0.5067 | 7.00 | 1.867 | 17.95 |
+| 30 | Fairness-Aware Flow | 154.00 ± 7.67 | 0.7333 | 0.3971 | 3.40 | 1.867 | 17.96 |
+| 100 | FCFS | 567.00 ± 21.23 | 0.8100 | 0.7180 | 7.00 | 1.330 | 11.79 |
+| 100 | Plain Min-Cost Flow | 620.20 ± 19.09 | 0.8860 | 0.6680 | 7.00 | 0.798 | 127.87 |
+| 100 | Fairness-Aware Flow | 620.20 ± 19.09 | 0.8860 | 0.5872 | 1.80 | 0.798 | 127.87 |
+| 300 | FCFS | 1724.80 ± 18.57 | 0.8213 | 0.7613 | 7.00 | 1.251 | 31.69 |
+| 300 | Plain Min-Cost Flow | 1878.80 ± 31.18 | 0.8947 | 0.6600 | 7.00 | 0.737 | 1025.84 |
+| 300 | Fairness-Aware Flow | 1878.80 ± 31.18 | 0.8947 | 0.5990 | 1.80 | 0.737 | 1016.10 |
+
+### Failure Recovery (7 Scenarios × 3 Cohort Sizes = 21 Pairs)
+
+*Saved to `benchmark_failure_recovery.csv`. Both `Repair (Min-Change)` and `Full Re-solve` achieved identical post-failure allocation counts in all 21 pairs with 0 capacity/availability violations. Across all 21 pairs: **8 wins, 13 ties, 0 losses**, preventing **46** total booking disruptions (largest improvement: **17** disruptions prevented in `300 / 7_cancellation_10pct`, 7 vs. 24).*
+
+---
+
+## Student Usability Feedback
+
+An anonymous 2-minute prototype walkthrough questionnaire ([docs/STUDENT_FEEDBACK_QUESTIONNAIRE.md](docs/STUDENT_FEEDBACK_QUESTIONNAIRE.md)) and blank response template ([docs/student_feedback_template.csv](docs/student_feedback_template.csv)) are prepared. **No real student responses have been collected yet.**
 
 ---
 
